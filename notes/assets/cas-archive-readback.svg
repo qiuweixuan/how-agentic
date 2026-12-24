@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 456" width="920" height="456" role="img" aria-label="算法 4 可视化：内容寻址归档与句柄回读">
+  <defs>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#b45309"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font: 600 17.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; text-anchor: middle; }
+      .sec-amber { font: 600 13.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #92400e; }
+      .sec-teal { font: 600 13.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #115e59; }
+      .card-title { font: 600 13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .card-sub { font: 400 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .mono { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; text-anchor: middle; }
+      .edge-lbl { font: 600 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #92400e; text-anchor: middle; }
+      .foot { font: 500 12.2px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="918" height="454" rx="14"/>
+  <text class="title" x="460" y="34">算法 4 可视化：内容寻址归档与句柄回读（大件存寄存柜，手里只留取件小票）</text>
+
+  <!-- TOP PANEL: Compaction (Evict to Archive) -->
+  <rect x="28" y="50" width="864" height="186" rx="10" fill="#fffdf7" stroke="#fde68a" stroke-width="1.5"/>
+  <text class="sec-amber" x="46" y="74">阶段一 · 换出（Compaction）：旧工具输出超过阈值 → 正文存入外存寄存柜，当前上下文原地只留“取件小票”</text>
+
+  <!-- Original huge tool message -->
+  <rect x="46" y="90" width="224" height="132" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.7"/>
+  <text class="card-title" x="158" y="114" fill="#78350f">超长旧工具输出（5,000 字）</text>
+  <rect x="62" y="126" width="192" height="24" rx="5" fill="#ffffff" stroke="#f59e0b"/>
+  <text class="mono" x="158" y="142" fill="#92400e">role: "tool" | call_02</text>
+  <text class="card-sub" x="158" y="172" fill="#92400e">大段网页正文 / 冗长地图 JSON</text>
+  <text class="card-sub" x="158" y="191" fill="#b45309">（len &gt; threshold 触发换出）</text>
+  <text class="card-sub" x="158" y="210" fill="#b45309">直接留在 RAM 太占 Token</text>
+
+  <!-- Branch Arrows -->
+  <path d="M 270 132 L 490 116" stroke="#b45309" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
+  <rect x="304" y="108" width="154" height="22" rx="5" fill="#fffdf7"/>
+  <text class="edge-lbl" x="381" y="123">① key = sha256(原文)</text>
+
+  <path d="M 270 176 L 490 190" stroke="#b45309" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
+  <rect x="306" y="172" width="150" height="22" rx="5" fill="#fffdf7"/>
+  <text class="edge-lbl" x="381" y="187">② 原地替换留小票</text>
+
+  <!-- Archive Box (External Storage) -->
+  <rect x="498" y="88" width="374" height="60" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text class="card-title" x="685" y="111" fill="#312e81">外存寄存柜（Archive）：archive/9f86d0...</text>
+  <text class="card-sub" x="685" y="133" fill="#4338ca">保存完整原文 · 相同内容自动去重 · 永久不可变快照</text>
+
+  <!-- Ticket Box (In Current Context) -->
+  <rect x="498" y="158" width="374" height="66" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="card-title" x="685" y="180" fill="#14532d">当前上下文（小票）：保留 role + call_02 ✓ 不断协议配对</text>
+  <text class="mono" x="685" y="200" fill="#15803d">[前 200 字预览] ... archive_key: "9f86d0..."</text>
+  <text class="card-sub" x="685" y="216" fill="#166534">体积立减 90%+，且为模型留好无损回查入口</text>
+
+  <!-- BOTTOM PANEL: Readback -->
+  <rect x="28" y="250" width="864" height="148" rx="10" fill="#f7fefe" stroke="#99f6e4" stroke-width="1.5"/>
+  <text class="sec-teal" x="46" y="274">阶段二 · 按需回读（Readback）：后续推理发现小票预览缺细节 → 凭句柄验货，把原件无损拿回上下文</text>
+
+  <!-- 4 Step Cards -->
+  <rect x="46" y="290" width="182" height="92" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+  <text class="card-title" x="137" y="315" fill="#115e59">1. 模型发现缺细节</text>
+  <text class="card-sub" x="137" y="338" fill="#334155">短预览未包含具体距离</text>
+  <text class="card-sub" x="137" y="358" fill="#334155">或某条关键例外数字</text>
+
+  <line x1="230" y1="336" x2="254" y2="336" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <rect x="258" y="290" width="182" height="92" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+  <text class="card-title" x="349" y="315" fill="#115e59">2. 凭句柄发起工具调用</text>
+  <text class="mono" x="349" y="340" fill="#0f766e">read_archive(</text>
+  <text class="mono" x="349" y="358" fill="#0f766e">  "9f86d0...")</text>
+
+  <line x1="442" y1="336" x2="466" y2="336" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <rect x="470" y="290" width="186" height="92" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <text class="card-title" x="563" y="315" fill="#115e59">3. 双重安全验货</text>
+  <text class="card-sub" x="563" y="338" fill="#334155">① 校验 key 防路径穿越</text>
+  <text class="card-sub" x="563" y="358" fill="#0f766e" font-weight="600">② 重算 sha256(原文)==key</text>
+
+  <line x1="658" y1="336" x2="682" y2="336" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <rect x="686" y="290" width="186" height="92" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text class="card-title" x="779" y="315" fill="#0c4a6e">4. 无损写回上下文</text>
+  <text class="card-sub" x="779" y="338" fill="#0369a1">作为最新工具结果进入 RAM</text>
+  <text class="card-sub" x="779" y="358" fill="#0369a1">模型继续基于原文精确决策</text>
+
+  <!-- Footer -->
+  <text class="foot" x="460" y="428">核心原因：外部网页/原文件随时可能被改写，用 SHA-256 内容哈希做句柄，保证回读的一定是“当时做决策所依据的同一份原件”。</text>
+</svg>

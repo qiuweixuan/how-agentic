@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 468" width="920" height="468" role="img" aria-label="算法 5 可视化：分层树索引与启发式剪枝导航">
+  <defs>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#cbd5e1"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font: 600 17.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; text-anchor: middle; }
+      .lvl { font: 600 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; text-anchor: middle; }
+      .lvl-sub { font: 400 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #94a3b8; text-anchor: middle; }
+      .node-title { font: 600 13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .node-sub { font: 400 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .side-title { font: 600 13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .side-sub { font: 400 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; text-anchor: middle; }
+      .foot { font: 500 12.2px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="918" height="466" rx="14"/>
+  <text class="title" x="460" y="34">算法 5 可视化：分层树索引与启发式导航（像查 500 页厚书：看目录 → 选章节 → 翻目标页）</text>
+
+  <!-- Left Level Badges -->
+  <text class="lvl" x="70" y="88">L1 根目录</text>
+  <text class="lvl-sub" x="70" y="105">默认常驻</text>
+
+  <text class="lvl" x="70" y="186">Step 1 选章</text>
+  <text class="lvl-sub" x="70" y="203">剪掉无关子树</text>
+
+  <text class="lvl" x="70" y="284">Step 2 选节</text>
+  <text class="lvl-sub" x="70" y="301">只展开命中章</text>
+
+  <text class="lvl" x="70" y="382">L3 叶子原文</text>
+  <text class="lvl-sub" x="70" y="399">精准读正文</text>
+
+  <!-- Connectors Root -> L1 Chapters -->
+  <path d="M 380 118 L 233 160" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-gray)"/>
+  <path d="M 445 118 L 445 160" stroke="#16a34a" stroke-width="2.2" fill="none" marker-end="url(#arr-green)"/>
+  <path d="M 510 118 L 657 160" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-gray)"/>
+
+  <!-- Connectors Ch2 -> L2 Sections -->
+  <path d="M 405 216 L 233 258" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-gray)"/>
+  <path d="M 445 216 L 445 258" stroke="#16a34a" stroke-width="2.2" fill="none" marker-end="url(#arr-green)"/>
+  <path d="M 485 216 L 657 258" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-gray)"/>
+
+  <!-- Connector 2.2 -> Leaf -->
+  <path d="M 445 314 L 445 354" stroke="#0284c7" stroke-width="2.2" fill="none" marker-end="url(#arr-blue)"/>
+
+  <!-- ROOT NODE -->
+  <rect x="275" y="64" width="340" height="54" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <text class="node-title" x="445" y="87" fill="#312e81">文档总目录（Root · 500 页规范手册）</text>
+  <text class="node-sub" x="445" y="106" fill="#4338ca">查询：“拆封后的食品能 7 天无理由退货吗？”</text>
+
+  <!-- LEVEL 1 CHAPTERS -->
+  <rect x="140" y="164" width="186" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text class="node-title" x="233" y="186" fill="#94a3b8">第 1 章 平台概述</text>
+  <text class="node-sub" x="233" y="205" fill="#94a3b8">✗ 剪枝跳过（不加载）</text>
+
+  <rect x="352" y="164" width="186" height="52" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.9"/>
+  <text class="node-title" x="445" y="186" fill="#14532d">第 2 章 退货规则</text>
+  <text class="node-sub" x="445" y="205" fill="#15803d">✓ LLM 选中下钻</text>
+
+  <rect x="564" y="164" width="186" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text class="node-title" x="657" y="186" fill="#94a3b8">第 3 章 物流配送</text>
+  <text class="node-sub" x="657" y="205" fill="#94a3b8">✗ 剪枝跳过（不加载）</text>
+
+  <!-- LEVEL 2 SECTIONS (under Ch 2) -->
+  <rect x="140" y="262" width="186" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text class="node-title" x="233" y="284" fill="#94a3b8">2.1 常规退货流程摘要</text>
+  <text class="node-sub" x="233" y="303" fill="#94a3b8">✗ 剪枝跳过</text>
+
+  <rect x="352" y="262" width="186" height="52" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.9"/>
+  <text class="node-title" x="445" y="284" fill="#14532d">2.2 特殊商品例外摘要</text>
+  <text class="node-sub" x="445" y="303" fill="#15803d">✓ LLM 精准命中</text>
+
+  <rect x="564" y="262" width="186" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text class="node-title" x="657" y="284" fill="#94a3b8">2.3 退款到账时效摘要</text>
+  <text class="node-sub" x="657" y="303" fill="#94a3b8">✗ 剪枝跳过</text>
+
+  <!-- LEVEL 3 LEAF ORIGINAL TEXT -->
+  <rect x="215" y="358" width="460" height="56" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <text class="node-title" x="445" y="381" fill="#0c4a6e">叶子原文：2.2.3 生鲜及拆封后的食品不支持 7 天无理由退货</text>
+  <text class="node-sub" x="445" y="401" fill="#0369a1">只读极少原始段落，同时完整保留「第 2 章 → 2.2 → 2.2.3」上下文路径</text>
+
+  <!-- Right Side: Dual-Phase Cards -->
+  <rect x="772" y="64" width="128" height="148" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <text class="side-title" x="836" y="90" fill="#92400e">离线建树</text>
+  <text class="side-title" x="836" y="110" fill="#b45309">Bottom-Up ↑</text>
+  <line x1="788" y1="122" x2="884" y2="122" stroke="#fde68a" stroke-width="1.2"/>
+  <text class="side-sub" x="836" y="144">从叶子原文出发</text>
+  <text class="side-sub" x="836" y="164">逐层聚合标题摘要</text>
+  <text class="side-sub" x="836" y="184">构建多叉目录树</text>
+  <text class="side-sub" x="836" y="202" fill="#92400e">（如 RAPTOR/目录树）</text>
+
+  <rect x="772" y="232" width="128" height="182" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <text class="side-title" x="836" y="258" fill="#115e59">在线披露</text>
+  <text class="side-title" x="836" y="278" fill="#0f766e">Top-Down ↓</text>
+  <line x1="788" y1="290" x2="884" y2="290" stroke="#99f6e4" stroke-width="1.2"/>
+  <text class="side-sub" x="836" y="312">LLM 当剪枝裁判</text>
+  <text class="side-sub" x="836" y="332">每层只选 1~2 分支</text>
+  <text class="side-sub" x="836" y="352">大幅跳过无关正文</text>
+  <text class="side-sub" x="836" y="378" fill="#0f766e" font-weight="600">只看 O(D × B) 节点</text>
+  <text class="side-sub" x="836" y="398" fill="#64748b">远少于全扫 O(B^D)</text>
+
+  <!-- Footer -->
+  <text class="foot" x="460" y="446">核心优势：相比固定字数硬切块，树导航既把扫描代价从 O(B^D) 降到 O(D × B)，又完整保留了章节隶属与例外条件上下文。</text>
+</svg>

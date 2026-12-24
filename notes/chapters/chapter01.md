@@ -1,6 +1,6 @@
 # 第 1 章：认识智能体 — 学习笔记
 
-> 正文：[`docs/zh/part01/chapter01.md`](../docs/zh/part01/chapter01.md) ｜ 代码：[`code/chapter01/README.md`](../code/chapter01/README.md)
+> 正文：[`docs/zh/part01/chapter01.md`](../../docs/zh/part01/chapter01.md) ｜ 代码：[`code/chapter01/README.md`](../../code/chapter01/README.md)
 
 ---
 
@@ -224,7 +224,7 @@ flowchart TB
 - **外部环境 / 文件 / 历史归档 ≈ 硬盘（External Storage）**：容量极大，但必须通过工具 I/O 按需读入内存才能被处理；
 - **上下文工程（Context Engineering）≈ 操作系统的内存管理**：决定每一步把什么加载进 RAM、什么常驻不可换出、什么换出到硬盘归档。
 
-![Agent 上下文存储层次金字塔](assets/context-hierarchy-pyramid.svg)
+![Agent 上下文存储层次金字塔](../assets/context-hierarchy-pyramid.svg)
 
 ### 1.2.1 当前上下文
 
@@ -275,7 +275,7 @@ flowchart TB
   - **披露太碎（过度隐藏）**：如果第 1 层索引信息量太少（例如摘要过于笼统、工具描述看不出用途），模型只能盲试多轮工具，反而拉长延迟和步数；
   - **黄金标准**：**第 1 层要体积最小，但信息密度刚好足以让模型“一击命中要不要往下挖”。**
 
-> **深入算法与实现**：关于渐进式披露底层落地的 **5 套核心算法**（延迟可见集合、BM25+向量+RRF 混合检索重排、Token 预算优先级装箱、内容寻址归档回读、分层树导航），详见独立专题章节：[《渐进式披露的核心算法与工程实现》](topic_progressive_disclosure.md)。
+> **深入算法与实现**：关于渐进式披露底层落地的 **5 套核心算法**（延迟可见集合、BM25+向量+RRF 混合检索重排、Token 预算优先级装箱、内容寻址归档回读、分层树导航），详见独立专题章节：[《渐进式披露的核心算法与工程实现》](../topics/progressive_disclosure.md)。
 
 ### 1.2.3 上下文组织（上下文工程）
 

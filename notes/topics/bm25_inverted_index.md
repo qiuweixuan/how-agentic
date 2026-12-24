@@ -1,7 +1,7 @@
 # 专题深挖：BM25 与倒排索引的原理与精妙之处
 
-> 关联主线：[`topic_progressive_disclosure.md`（算法 2：混合召回的第一路粗排）](topic_progressive_disclosure.md)  
-> 关联源码：第 4 章 [`knowledge.py`](../code/chapter04/travel_assistant/knowledge.py)（`terms` / `rank_lexical`）· [`fusion.py`](../code/chapter04/travel_assistant/fusion.py)（RRF 融合）· [`retrieval.py`](../code/chapter04/travel_assistant/retrieval.py)（向量 + 重排）
+> 关联主线：[`progressive_disclosure.md`（算法 2：混合召回的第一路粗排）](progressive_disclosure.md)  
+> 关联源码：第 4 章 [`knowledge.py`](../../code/chapter04/travel_assistant/knowledge.py)（`terms` / `rank_lexical`）· [`fusion.py`](../../code/chapter04/travel_assistant/fusion.py)（RRF 融合）· [`retrieval.py`](../../code/chapter04/travel_assistant/retrieval.py)（向量 + 重排）
 
 ---
 
@@ -218,7 +218,7 @@ flowchart TB
     RRF --> OUT["取长补短的最终候选"]
 ```
 
-为什么融合（RRF）只看名次不看原分？因为 BM25 分数没上限，向量相似度在 `-1 ~ 1` 之间——就像**跳水打 95 分和百米跑 10 秒 2，单位根本不一样，不能直接相加**，只能各自排好名次再综合投票（见 [`fusion.py`](../code/chapter04/travel_assistant/fusion.py)）。
+为什么融合（RRF）只看名次不看原分？因为 BM25 分数没上限，向量相似度在 `-1 ~ 1` 之间——就像**跳水打 95 分和百米跑 10 秒 2，单位根本不一样，不能直接相加**，只能各自排好名次再综合投票（见 [`fusion.py`](../../code/chapter04/travel_assistant/fusion.py)）。
 
 ---
 
@@ -226,7 +226,7 @@ flowchart TB
 
 ### 6.1 中文分词：极简的「两字滑动窗口」
 
-[`knowledge.py`](../code/chapter04/travel_assistant/knowledge.py) 里的 `terms()` 没有引入任何中文分词库，而是用了最轻量的办法——**英文按单词切，中文每相邻两字切一刀**：
+[`knowledge.py`](../../code/chapter04/travel_assistant/knowledge.py) 里的 `terms()` 没有引入任何中文分词库，而是用了最轻量的办法——**英文按单词切，中文每相邻两字切一刀**：
 
 ```python
 def terms(text):
@@ -267,7 +267,7 @@ def rank_lexical(candidates, query):
 
 ### 6.3 和向量、重排的衔接
 
-[`retrieval.py`](../code/chapter04/travel_assistant/retrieval.py) 里有一行很关键的写法：
+[`retrieval.py`](../../code/chapter04/travel_assistant/retrieval.py) 里有一行很关键的写法：
 
 ```python
 pool = fuse([rank_lexical(candidates, query)[:window], dense[:window]], limit=2 * window)

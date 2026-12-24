@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 396" width="920" height="396" role="img" aria-label="工程进阶可视化：每轮滑窗删除 vs 高水位批量折叠对 KV Cache 的影响">
+  <defs>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#ea580c"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font: 600 17.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; text-anchor: middle; }
+      .sec-bad { font: 600 13.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #991b1b; }
+      .sec-good { font: 600 13.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #166534; }
+      .row-lbl { font: 600 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .tok { font: 600 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .bad-tag { font: 500 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #dc2626; }
+      .good-tag { font: 600 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #15803d; text-anchor: middle; }
+      .warn-tag { font: 600 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #c2410c; }
+      .axis { font: 500 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="918" height="394" rx="14"/>
+  <text class="title" x="460" y="34">KV Cache 友好优化：每轮滑窗微调 vs 高水位批量折叠（80% → 50%）</text>
+
+  <!-- TOP PANEL: Bad Sliding Window -->
+  <rect x="28" y="50" width="864" height="122" rx="10" fill="#fffafa" stroke="#fecaca" stroke-width="1.4"/>
+  <text class="sec-bad" x="46" y="74">反面做法：每轮满预算时顺手删掉最老 1 条 → 前缀位置每轮都在变，Prefix KV Cache 几乎次次失效</text>
+
+  <!-- Round 5 -->
+  <text class="row-lbl" x="46" y="104">第 5 轮</text>
+  <rect x="108" y="86" width="66" height="24" rx="5" fill="#eef2ff" stroke="#6366f1"/>
+  <text class="tok" x="141" y="102" fill="#312e81">Sys</text>
+  <rect x="180" y="86" width="66" height="24" rx="5" fill="#fee2e2" stroke="#ef4444"/>
+  <text class="tok" x="213" y="102" fill="#991b1b">T1</text>
+  <rect x="252" y="86" width="66" height="24" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text class="tok" x="285" y="102" fill="#334155">T2</text>
+  <rect x="324" y="86" width="66" height="24" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text class="tok" x="357" y="102" fill="#334155">T3</text>
+  <rect x="396" y="86" width="66" height="24" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text class="tok" x="429" y="102" fill="#334155">T4</text>
+  <text class="axis" x="484" y="102">← 预算刚好装满，下一轮放不下 T5</text>
+
+  <!-- Round 6 -->
+  <text class="row-lbl" x="46" y="134">第 6 轮</text>
+  <rect x="108" y="116" width="66" height="24" rx="5" fill="#eef2ff" stroke="#6366f1"/>
+  <text class="tok" x="141" y="132" fill="#312e81">Sys</text>
+  <rect x="180" y="116" width="66" height="24" rx="5" fill="#fee2e2" stroke="#ef4444"/>
+  <text class="tok" x="213" y="132" fill="#991b1b">T2</text>
+  <rect x="252" y="116" width="66" height="24" rx="5" fill="#fee2e2" stroke="#ef4444"/>
+  <text class="tok" x="285" y="132" fill="#991b1b">T3</text>
+  <rect x="324" y="116" width="66" height="24" rx="5" fill="#fee2e2" stroke="#ef4444"/>
+  <text class="tok" x="357" y="132" fill="#991b1b">T4</text>
+  <rect x="396" y="116" width="66" height="24" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+  <text class="tok" x="429" y="132" fill="#14532d">T5</text>
+  <text class="bad-tag" x="484" y="132">✗ T1 被删，T2~T4 整体左移 → 前缀不匹配，KV Cache 失效！</text>
+
+  <!-- Round 7 -->
+  <text class="row-lbl" x="46" y="162">第 7 轮</text>
+  <rect x="108" y="144" width="66" height="24" rx="5" fill="#eef2ff" stroke="#6366f1"/>
+  <text class="tok" x="141" y="160" fill="#312e81">Sys</text>
+  <rect x="180" y="144" width="66" height="24" rx="5" fill="#fee2e2" stroke="#ef4444"/>
+  <text class="tok" x="213" y="160" fill="#991b1b">T3</text>
+  <rect x="252" y="144" width="66" height="24" rx="5" fill="#fee2e2" stroke="#ef4444"/>
+  <text class="tok" x="285" y="160" fill="#991b1b">T4</text>
+  <rect x="324" y="144" width="66" height="24" rx="5" fill="#fee2e2" stroke="#ef4444"/>
+  <text class="tok" x="357" y="160" fill="#991b1b">T5</text>
+  <rect x="396" y="144" width="66" height="24" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+  <text class="tok" x="429" y="160" fill="#14532d">T6</text>
+  <text class="bad-tag" x="484" y="160">✗ T2 又被删，前缀再变 → 每轮全量重算 Prefill（又慢又贵）</text>
+
+  <!-- BOTTOM PANEL: Good High-Watermark Compaction -->
+  <rect x="28" y="186" width="864" height="190" rx="10" fill="#f7fef9" stroke="#bbf7d0" stroke-width="1.4"/>
+  <text class="sec-good" x="46" y="210">优化方案：高水位批量折叠（平时严格末尾追加，撞上 80% 时一次性折回 50%）→ 绝大多数轮次吃满 KV Cache</text>
+
+  <!-- Chart Axes -->
+  <line x1="108" y1="226" x2="108" y2="352" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="108" y1="352" x2="866" y2="352" stroke="#94a3b8" stroke-width="1.4"/>
+
+  <!-- High & Low Watermark lines -->
+  <line x1="108" y1="248" x2="866" y2="248" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text class="warn-tag" x="40" y="252">80% 高水位</text>
+
+  <line x1="108" y1="296" x2="866" y2="296" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text class="axis" x="40" y="300" fill="#0f766e">50% 低水位</text>
+
+  <!-- Segment 1: R1 to R5 Append-only -->
+  <polyline points="140,334 220,314 300,292 380,270 460,248" fill="none" stroke="#16a34a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="140" cy="334" r="4.5" fill="#16a34a"/>
+  <circle cx="220" cy="314" r="4.5" fill="#16a34a"/>
+  <circle cx="300" cy="292" r="4.5" fill="#16a34a"/>
+  <circle cx="380" cy="270" r="4.5" fill="#16a34a"/>
+  <circle cx="460" cy="248" r="5" fill="#ea580c"/>
+
+  <!-- Batch Compaction Drop -->
+  <line x1="460" y1="254" x2="496" y2="292" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+  <circle cx="500" cy="296" r="5" fill="#0d9488"/>
+
+  <!-- Segment 2: R6 to R9 Append-only -->
+  <polyline points="500,296 586,284 672,272 758,260 844,248" fill="none" stroke="#16a34a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="586" cy="284" r="4.5" fill="#16a34a"/>
+  <circle cx="672" cy="272" r="4.5" fill="#16a34a"/>
+  <circle cx="758" cy="260" r="4.5" fill="#16a34a"/>
+  <circle cx="844" cy="248" r="5" fill="#ea580c"/>
+
+  <!-- Callout Badges -->
+  <rect x="176" y="224" width="236" height="22" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text class="good-tag" x="294" y="239">R1~R5 严格尾部追加 · 连续命中 KV Cache ✓</text>
+
+  <rect x="478" y="308" width="222" height="36" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+  <text class="warn-tag" x="488" y="324">触达 80%：一次性批量折叠旧轮次</text>
+  <text class="axis" x="488" y="339">仅此 1 轮重建前缀缓存，腾出 30% 空间</text>
+
+  <rect x="572" y="224" width="240" height="22" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text class="good-tag" x="692" y="239">R6~R9 继续稳定追加 · 再次吃满缓存 ✓</text>
+
+  <!-- X-axis ticks -->
+  <text class="axis" x="132" y="368">R1</text>
+  <text class="axis" x="212" y="368">R2</text>
+  <text class="axis" x="292" y="368">R3</text>
+  <text class="axis" x="372" y="368">R4</text>
+  <text class="axis" x="452" y="368">R5</text>
+  <text class="axis" x="578" y="368">R6</text>
+  <text class="axis" x="664" y="368">R7</text>
+  <text class="axis" x="750" y="368">R8</text>
+  <text class="axis" x="836" y="368">R9</text>
+</svg>

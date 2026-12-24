@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 468" width="920" height="468" role="img" aria-label="算法 3 可视化：Token 预算贪心装箱三步图">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#15803d"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font: 600 17.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; text-anchor: middle; }
+      .step-title { font: 600 13.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+      .blk-title { font: 600 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .blk-sub { font: 400 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .label { font: 500 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; text-anchor: middle; }
+      .note { font: 400 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; text-anchor: middle; }
+      .foot { font: 500 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="918" height="466" rx="14"/>
+  <text class="title" x="460" y="34">算法 3 可视化：Token 预算贪心装箱（往限定容量的“行李箱”里装积木）</text>
+
+  <!-- Vertical Budget Boundary Line -->
+  <line x1="710" y1="54" x2="710" y2="424" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5,4"/>
+
+  <!-- Top Ruler -->
+  <line x1="44" y1="68" x2="704" y2="68" stroke="#475569" stroke-width="1.5" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+  <rect x="242" y="56" width="266" height="22" rx="4" fill="#ffffff"/>
+  <text class="label" x="375" y="72">可用输入预算 B = C_max - R_reserve</text>
+
+  <line x1="716" y1="68" x2="876" y2="68" stroke="#94a3b8" stroke-width="1.5" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+  <rect x="742" y="56" width="108" height="22" rx="4" fill="#ffffff"/>
+  <text class="note" x="796" y="72">预留 R_reserve</text>
+
+  <!-- STEP 1 -->
+  <text class="step-title" x="40" y="106">Step 1：先锁死「必选硬保护区」（绝不静默丢弃；若必选区本身超 B 直接抛 InputTooLong）</text>
+
+  <rect x="40" y="118" width="165" height="46" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text class="blk-title" x="122.5" y="138" fill="#312e81">System + Tools</text>
+  <text class="blk-sub" x="122.5" y="155" fill="#4338ca">硬保护 · 不可换出</text>
+
+  <rect x="211" y="118" width="234" height="46" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text class="blk-title" x="328" y="138" fill="#64748b">剩余预算空位</text>
+  <text class="blk-sub" x="328" y="155" fill="#94a3b8">留给历史旧轮次竞争</text>
+
+  <rect x="451" y="118" width="110" height="46" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text class="blk-title" x="506" y="138" fill="#0c4a6e">TaskState</text>
+  <text class="blk-sub" x="506" y="155" fill="#0369a1">目标与硬约束</text>
+
+  <rect x="567" y="118" width="139" height="46" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text class="blk-title" x="636.5" y="138" fill="#0c4a6e">Current Turn</text>
+  <text class="blk-sub" x="636.5" y="155" fill="#0369a1">本轮问题与新结果</text>
+
+  <rect x="716" y="118" width="164" height="46" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text class="blk-title" x="798" y="138" fill="#64748b">预留缓冲区</text>
+  <text class="blk-sub" x="798" y="155" fill="#94a3b8">本轮回复 + 下次工具</text>
+
+  <!-- STEP 2 -->
+  <text class="step-title" x="40" y="198">Step 2：历史旧轮次按时间「从近到远」逐个 compact() 压缩后贪心装入（装不下立刻 break）</text>
+
+  <rect x="40" y="212" width="150" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text class="blk-title" x="115" y="236" fill="#94a3b8">Turn 1（最老）</text>
+  <text class="blk-sub" x="115" y="257" fill="#94a3b8">已提前跳出 · 移出输入</text>
+
+  <rect x="206" y="212" width="150" height="62" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.6"/>
+  <text class="blk-title" x="281" y="236" fill="#991b1b">Turn 2*（已压缩）</text>
+  <text class="blk-sub" x="281" y="257" fill="#dc2626">超预算 B → break 停止</text>
+
+  <rect x="372" y="212" width="152" height="62" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="blk-title" x="448" y="236" fill="#14532d">Turn 3*（已压缩）</text>
+  <text class="blk-sub" x="448" y="257" fill="#15803d">第 2 顺位 · 装得下 ✓</text>
+
+  <rect x="540" y="212" width="164" height="62" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="blk-title" x="622" y="236" fill="#14532d">Turn 4*（最近·已压缩）</text>
+  <text class="blk-sub" x="622" y="257" fill="#15803d">第 1 顺位 · 装得下 ✓</text>
+
+  <!-- Right Side compact note -->
+  <rect x="716" y="212" width="164" height="62" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+  <text class="blk-title" x="798" y="234" fill="#92400e">compact() 降维</text>
+  <text class="blk-sub" x="798" y="251" fill="#b45309">超长旧工具正文替换为</text>
+  <text class="blk-sub" x="798" y="266" fill="#b45309">“短预览 + 归档句柄”</text>
+
+  <!-- Scan Direction Arrow (Right to Left) -->
+  <line x1="680" y1="296" x2="226" y2="296" stroke="#15803d" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <rect x="336" y="284" width="234" height="22" rx="4" fill="#ffffff"/>
+  <text class="blk-sub" x="453" y="300" fill="#15803d" font-weight="600">挑选顺序：从近到远（优先保近期）</text>
+
+  <!-- STEP 3 -->
+  <text class="step-title" x="40" y="338">Step 3：最终输出 —— 把选中的历史「还原为原始时间正序（Turn 3* → Turn 4*）」发送给 LLM</text>
+
+  <rect x="40" y="352" width="165" height="50" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text class="blk-title" x="122.5" y="374" fill="#312e81">System + Tools</text>
+  <text class="blk-sub" x="122.5" y="392" fill="#4338ca">固定前段</text>
+
+  <rect x="211" y="352" width="108" height="50" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="blk-title" x="265" y="374" fill="#14532d">Turn 3*</text>
+  <text class="blk-sub" x="265" y="392" fill="#15803d">较早（正序）</text>
+
+  <rect x="325" y="352" width="110" height="50" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="blk-title" x="380" y="374" fill="#14532d">Turn 4*</text>
+  <text class="blk-sub" x="380" y="392" fill="#15803d">较近（正序）</text>
+
+  <rect x="451" y="352" width="110" height="50" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text class="blk-title" x="506" y="374" fill="#0c4a6e">TaskState</text>
+  <text class="blk-sub" x="506" y="392" fill="#0369a1">最新约束</text>
+
+  <rect x="567" y="352" width="139" height="50" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text class="blk-title" x="636.5" y="374" fill="#0c4a6e">Current Turn</text>
+  <text class="blk-sub" x="636.5" y="392" fill="#0369a1">本轮完整依据</text>
+
+  <rect x="716" y="352" width="164" height="50" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text class="blk-title" x="798" y="374" fill="#64748b">R_reserve 留白</text>
+  <text class="blk-sub" x="798" y="392" fill="#94a3b8">确保输出不截断</text>
+
+  <!-- Footer Summary -->
+  <text class="foot" x="460" y="446">一句话口诀：必选区硬保护（绝不丢约束）→ 旧轮次倒序压缩贪心装（装不下即停）→ 拼装还原正序（保因果连贯）。</text>
+</svg>

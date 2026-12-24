@@ -1,7 +1,7 @@
 # 专题深挖：渐进式披露（Progressive Disclosure）的核心算法与工程实现
 
-> 关联主线：`[chapter01.md`（1.2.2 延伸专题）](chapter01.md)  
-> 关联源码：第 2 章 [`discovery.py`](../code/chapter02/travel_assistant/plugins/discovery.py) · 第 3 章 [`docs/zh/part01/chapter03.md`](../docs/zh/part01/chapter03.md)（`3.3`–`3.4`）· 第 4 章 [`fusion.py`](../code/chapter04/travel_assistant/fusion.py)
+> 关联主线：[第 1 章学习笔记](../chapters/chapter01.md)（1.2.2 延伸专题）  
+> 关联源码：第 2 章 [`discovery.py`](../../code/chapter02/travel_assistant/plugins/discovery.py) · 第 3 章 [`docs/zh/part01/chapter03.md`](../../docs/zh/part01/chapter03.md)（`3.3`–`3.4`）· 第 4 章 [`fusion.py`](../../code/chapter04/travel_assistant/fusion.py)
 
 ---
 
@@ -24,7 +24,7 @@ flowchart TB
 ## 二、算法 1：延迟可见集合与两阶段模式展开（Lazy Tool / Skill Visibility）
 
 > **适用场景**：工具（Tools / MCP）或 Agent Skills 数量增多时，避免一次性将全部 JSON Schema 或操作手册塞进上下文。  
-> **仓库对应实现**：[`code/chapter02/travel_assistant/plugins/discovery.py`](../code/chapter02/travel_assistant/plugins/discovery.py)
+> **仓库对应实现**：[`code/chapter02/travel_assistant/plugins/discovery.py`](../../code/chapter02/travel_assistant/plugins/discovery.py)
 
 ### 核心数据结构
 
@@ -73,7 +73,7 @@ class ToolRegistry:
 ## 三、算法 2：粗排召回 → RRF 融合 → 精排重打分（Hybrid Retrieval & Rerank）
 
 > **适用场景**：从大规模文档库、代码库或长期记忆中，精准定位值得加载到 L2 的少量片段（Chunk）。  
-> **仓库对应实现**：[`code/chapter04/travel_assistant/fusion.py`](../code/chapter04/travel_assistant/fusion.py) 与 `retrieval.py`
+> **仓库对应实现**：[`code/chapter04/travel_assistant/fusion.py`](../../code/chapter04/travel_assistant/fusion.py) 与 `retrieval.py`
 
 这套经典的 **三段漏斗** 本身就是计算开销上的渐进式披露——先用低成本算法从百万级候选筛到百级，再用高精度模型从十级挑出 Top-K 送入上下文：
 
@@ -92,7 +92,7 @@ class ToolRegistry:
          F3 --> SUM
      ```
    - **选择原因**：相比传统 TF-IDF 解决了“堆词刷分”和“长文档占便宜”问题，且纯 CPU 毫秒级精确命中字面符号，刚好补齐向量检索的语义模糊盲区。
-   - **深入原理**：倒排索引的存储结构与压缩技巧、BM25 三项修正的完整推导与数值实验，见独立专题：[《BM25 与倒排索引的原理与精妙之处》](topic_bm25_inverted_index.md)。
+   - **深入原理**：倒排索引的存储结构与压缩技巧、BM25 三项修正的完整推导与数值实验，见独立专题：[《BM25 与倒排索引的原理与精妙之处》](bm25_inverted_index.md)。
 2. **第二路粗排：稠密向量检索（Embedding + ANN，如 HNSW 图索引）**
    - 把 Query 和文档块映射为向量，通过近似最近邻（HNSW，查询复杂度 `O(log N)`）计算余弦相似度；
    - **优势**：能召回字面不重合但语义相近的内容（例如搜“步行太累”召回“3 公里上限”）。
@@ -147,107 +147,90 @@ class ToolRegistry:
 
 ## 四、算法 3：带硬保护的 Token 预算贪心装箱（Priority-Bounded Budget Packing）
 
-> **适用场景**：上下文窗口容量有限，决定每轮哪些信息留在当前上下文、哪些优先淘汰或降级压缩。  
-> **仓库对应实现**：第 3 章 `ContextBuilder.build`（见 [`docs/zh/part01/chapter03.md`](../docs/zh/part01/chapter03.md) `3.3.4`）
+> **适用场景**：上下文窗口容量有限，决定每轮哪些信息留在当前上下文、哪些优先压缩或换出。  
+> **仓库对应实现**：第 3 章 `ContextBuilder.build`（见 [`docs/zh/part01/chapter03.md`](../../docs/zh/part01/chapter03.md) `3.3.4`）
 
-### 算法建模
+### 直观类比：往限定容量的“行李箱”里装积木
 
-设模型输入窗口上限为 `C_max`，为本轮输出与下一次工具返回预留缓冲 `R_reserve`，则有效输入预算为：
+把单次模型调用的上下文窗口想象成一个**固定长度的行李箱 `C_max`**——右侧必须先空出一块留给“本轮模型输出 + 下次工具返回”（预留缓冲 `R_reserve`），剩下的 **`B = C_max - R_reserve`** 才是真正能装历史与提示词的可用预算。
 
-```text
-B = C_max - R_reserve
-```
+![Token 预算贪心装箱三步可视化](../assets/budget-packing-visual.svg)
 
-将所有待装配信息划分为**两个优先级层级**：
+### 三步装箱法则（看图秒懂）
 
-- **必选层（Pinned / 不可换出）**：`system` 规则 + `tools` 定义 + 显式任务状态 `TaskState`（目标/硬约束） + `current_turn`（当前问题与本轮新工具结果）；
-- **可选层（Evictable / 可压缩可换出）**：历史旧轮次 `older_turns`。
+1. **Step 1：锁死「必选硬保护区」（绝不静默丢弃）**
+   - 优先把 `System + Tools`、`TaskState`（目标与硬约束）、`Current Turn`（本轮问题与刚刚拿到的新工具结果）放进箱子；
+   - **安全底线**：如果连这几块必选区加起来都已经超过 `B`，直接报错 `InputTooLong` 停止提交——**宁可报错，也绝不为了凑预算而偷偷删掉用户的硬性约束或最新依据**。
+2. **Step 2：剩余空位按时间「从近到远」压缩后贪心装填**
+   - 对历史旧轮次从最近的一轮往前扫（`Turn 4 → Turn 3 → Turn 2 → …`）；
+   - 每一轮先经过 `compact()` 降维（把超长的旧工具返回压成“短预览 + 归档句柄”），装得下就收进去，**一旦遇到装不下的那一轮立刻 `break` 停止**（保证留下的历史是连续的，不出现东拼西凑的断层）。
+3. **Step 3：输出前「还原原始时间正序」**
+   - 挑选按**从近到远**（优先保鲜），但拼成最终输入发给 LLM 时必须恢复**从早到晚**（`Turn 3* → Turn 4*`），确保对话因果顺序不乱。
 
-### 算法流程（分层 + 倒序贪心 + 正序还原）
+### 工程进阶：为什么要用「高水位批量折叠」保住 KV Cache？
 
-```python
-def build_context(history, tools, state, max_input_tokens, reserve):
-    system, turns = split_turns(history)
-    older, current = turns[:-1], turns[-1]
-    budget = max_input_tokens - reserve
+单纯“每轮满预算就删掉最老 1 条消息（滑动窗口）”有一个隐蔽大坑：**只要最前面删掉 1 条，后面所有历史的位置就整体左移，整个 Prompt 前缀每轮都在变，Prefix KV Cache 命中率直接归零！**
 
-    # 1. 强校验必选层：绝不为了凑预算而静默丢弃硬约束或本轮最新依据
-    required = system + [state.message()] + current
-    if estimate_tokens(required, tools) > budget:
-        raise InputTooLong("Required context exceeds budget")
+![高水位批量折叠与 KV Cache 命中对比](../assets/high-watermark-compaction.svg)
 
-    # 2. 按时间从近到远（Recency-first）对旧轮次先压缩再贪心装箱
-    selected = []
-    for turn in reversed(older):
-        candidate = compact(turn)   # 超长旧工具结果降维成预览+归档句柄
-        trial = system + candidate + selected + [state.message()] + current
-        if estimate_tokens(trial, tools) > budget:
-            break                   # 装不下即停，避免破坏连续历史局部性
-        selected = candidate + selected  # 头插还原原始时间正序
-
-    return system + selected + [state.message()] + current
-```
-
-### 工程进阶：兼顾 KV Cache 的「高水位批量折叠」
-
-如果每一轮都微调删除最早的一条旧消息，会导致整个 Prompt **前缀每一轮都在变**，Prefix KV Cache 命中率直接归零！
-
-- **优化策略（High-Watermark Compaction）**：平时保持前段严格不变（Append-only，吃满 KV Cache）；只有当总 Token 触达高水位线（如 80% 预算）时，才一次性将较早的若干轮批量折叠压缩，回落到低水位线（如 50%），之后继续稳定追加。
+- **核心解法（High-Watermark Compaction）**：
+  - **平时**：严格只在尾部追加（Append-only），前段纹丝不动 → **连续吃满 Prefix KV Cache**；
+  - **撞线时**：只有总 Token 触达**高水位线（如 80% 预算）**，才一次性将较早的多轮历史**批量折叠回低水位线（如 50%）**——用“偶尔 1 轮重建缓存”的极小代价，换取后面连续多轮的高速低价缓存命中。
 
 ---
 
 ## 五、算法 4：内容寻址归档与句柄回读（Content-Addressed Compaction & Readback）
 
-> **适用场景**：将旧轮次中超长的工具输出（网页正文、大段 API JSON、日志）换出到外存，同时保证模型在后续需要核对细节时能**无损、可信地取回原文**。  
-> **仓库对应实现**：第 3 章 `compact` 与 `Archive`（见 [`docs/zh/part01/chapter03.md`](../docs/zh/part01/chapter03.md) `3.4.1`–`3.4.2`）
+> **适用场景**：把旧轮次中超长的工具输出（网页正文、大段 API JSON、日志）换出到外存，同时保证模型在后续需要核对细节时能**无损、可信地取回原文**。  
+> **仓库对应实现**：第 3 章 `compact` 与 `Archive`（见 [`docs/zh/part01/chapter03.md`](../../docs/zh/part01/chapter03.md) `3.4.1`–`3.4.2`）
 
-### 核心算法（类 Git Blob 的内容寻址存储 CAS）
+### 直观类比：大件包裹存进“寄存柜”，手里只留一张“取件小票”
 
-1. **换出（Compaction）**：
-   - 遍历旧轮次消息，仅当 `role == "tool"` 且 `len(content) > threshold` 时触发；
-   - 计算内容哈希作为唯一不可变句柄：`key = sha256(content)`，写入外部归档 `archive/{key}`；
-   - **原地替换为短预览 + 句柄**，但**严格保留原有的 `role` 和 `tool_call_id`**（避免破坏 OpenAI 等协议的请求/响应配对结构）。
-2. **回读（Readback）**：
-   - 注册 `read_archive(archive_key)` 为标准工具；
-   - 模型看到预览缺失关键数字/条件时发起调用 → 程序校验 `archive_key` 格式（防路径穿越）→ 读出文件 → **重算哈希校验 `sha256(text) == archive_key`** → 作为新工具结果写回上下文。
+算法 4 的思路类似 Git 的内容寻址存储（CAS）：**绝不把 5,000 字的旧工具结果一直扛在有限的内存（RAM）里，而是存进外存寄存柜，给上下文原地换一张带唯一取件码（`SHA-256` 哈希）的小票**。
 
-```python
-def compact(turn, archive, threshold=500):
-    result = copy(turn)
-    for msg in result:
-        if msg["role"] == "tool" and len(msg["content"]) > threshold:
-            key = archive.save(msg["content"])      # key = sha256(content)
-            msg["content"] = (
-                f"[已归档，共 {len(msg['content'])} 字符；前 200 字预览]\n"
-                f"{msg['content'][:200]}...\n"
-                f"如需核对完整原文，请调用 read_archive(archive_key='{key}')"
-            )
-    return result
-```
+![内容寻址归档与句柄回读可视化](../assets/cas-archive-readback.svg)
 
-### 为什么必须用「内容哈希」而不是「原文件路径 / URL」？
+### 双阶段流程（看图秒懂）
 
-- **天然去重**：重复查到的同一份长文本只存一份；
-- **不可变快照（Immutable Snapshot）**：外部网页或磁盘文件随时可能被修改，内容哈希保证回读的一定是**当时做判断所依据的那份精确历史原文**，且能校验防篡改。
+1. **阶段一：换出（Compaction）—— 存大件、留小票**
+   - **触发条件**：旧轮次消息满足 `role == "tool"` 且长度超过阈值（如 `> 500` 字符）；
+   - **存进外存**：计算正文内容哈希 `key = sha256(content)` 作为唯一取件码，将完整原文写入 `archive/{key}`；
+   - **原地缩身**：将上下文中的正文替换为「前 200 字短预览 + `archive_key`」，但**严格保留原来的 `role` 和 `tool_call_id`**（避免破坏模型的工具请求/响应配对结构）。
+2. **阶段二：按需回读（Readback）—— 凭小票验货取回**
+   - 模型后续推理发现小票预览缺少关键数字或条件时，调用标准工具 `read_archive(archive_key)`；
+   - **双重安全核验**：程序先校验 `archive_key` 格式（防路径穿越攻击），读出文件后再**重算哈希核对 `sha256(text) == archive_key`**（防篡改），确认无误后作为新工具结果写回上下文。
+
+### 为什么用「内容哈希」而不用「原文件路径 / URL」？
+
+- **不可变快照（最关键）**：外部网页或磁盘文件随时可能被更新，内容哈希能保证回读的一定是**当时做判断所依据的那份精确历史原件**；
+- **天然去重与防篡改**：重复查到的相同长文本只存一份，且回读时可做完整性校验。
 
 ---
 
 ## 六、算法 5：分层树索引与启发式树导航（Hierarchical Tree Traversal）
 
-> **适用场景**：超长结构化文档（百页技术规范、财报、大型代码库）——传统固定长度切块（Fixed-size Chunking）容易把上下文截断、丢掉所属章节关系。
+> **适用场景**：百页技术规范、财报、法律条文或大型代码库——传统固定字数切块容易一刀切碎上下文，丢掉条款所属的章节与例外前提。
 
-### 算法思路（如 RAPTOR / 目录树索引 / PageIndex）
+### 直观类比：查 500 页厚书时，先看目录、再选章节、最后直翻目标页
 
-1. **离线建树（Bottom-Up 摘要聚合）**：
-   - 叶子节点 = 原始段落 / 函数代码；
-   - 内部节点 = 子节点集合的结构化标题 + 紧凑摘要；
-   - 根节点 = 顶层目录大纲（L1 索引）。
-2. **在线披露（Top-Down 启发式剪枝搜索）**：
-   - 将 LLM 本身作为**启发式分支选择器（Heuristic Pruning Function）**：
-     - Step 1：把根节点的一级目录交给模型 → 模型选出最相关的 1~2 个子树；
-     - Step 2：只展开选中子树的二级摘要（L2）→ 模型进一步定位具体叶子节点；
-     - Step 3：只加载最终命中的少数叶子原文（L3）。
-   - **复杂度**：对于深度为 `D`、平均分支数为 `B` 的文档树，模型仅需读取约 `O(D × B)` 个轻量节点，而无需扫描全部 `O(B^D)` 篇原文，同时完整保留了从根目录到叶子的层级语义路径。
+与其把 500 页厚书机械切成 1,000 块去碰运气召回，不如离线先建一棵**“总目录 → 章节摘要 → 小节摘要 → 叶子原文”**的多叉树，查询时让 LLM 当剪枝裁判逐层下钻（如 RAPTOR、目录树索引 / PageIndex）。
+
+![分层树索引与启发式剪枝导航可视化](../assets/hierarchical-tree-navigation.svg)
+
+### 两阶段运作机制（看图秒懂）
+
+1. **离线建树（Bottom-Up ↑ 自底向上聚合）**
+   - 叶子节点保存原始段落或函数正文；
+   - 逐层向上把子节点浓缩成紧凑标题与摘要，最终在根节点汇聚成全书一级目录（L1 索引）。
+2. **在线披露（Top-Down ↓ 自顶向下启发式剪枝）**
+   - **Step 1**：只把一级目录给 LLM → 模型选出最相关的 1~2 个章节，其余无关子树整片剪掉不加载；
+   - **Step 2**：只展开选中章节的二级小节摘要（L2）→ 模型进一步锁定具体小节；
+   - **Step 3**：只把最终命中的少数叶子原文（L3）装入当前上下文。
+
+### 复杂度与权衡
+
+- **空间与精度优势**：对于深度 `D`、平均分支数 `B` 的文档树，只需读取约 `O(D × B)` 个轻量节点（远小于全量扫描 `O(B^D)`），同时完整保留了“第 2 章 → 2.2 → 2.2.3”的层级语义路径，不断章取义；
+- **主要代价**：每一层都需要 LLM 做一次分支判断，串行多跳延迟相对较高（跳数由树深度 `D` 决定），适合对准确度要求极高的长规范深读场景。
 
 ---
 
