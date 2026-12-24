@@ -16,16 +16,13 @@
    - 真实任务存在事前不可预知的中间状况（例如整理文件时遇到同名文件冲突）。
    - Agent 与普通一次性问答或固定脚本的根本区别在于：能够边执行、边观察结果、边调整下一步策略，而不是一条路走到黑。
    - **直观理解**：就像**开实时导航一样，盯着目标“走一步看一步”**——目的地（目标）和交规（约束）不变，但遇到突发路况（环境反馈）就随时重算下一步；可以有计划，但计划随时接受现实反馈的打断与修正。
-
 2. **环境是「动态变化的」，行动本身会改变后续决策的前提**
    - 环境不仅指外部对象，更强调其**变化过程**（例如每移动一个文件，目录状态就已改变）。
    - 后续每一步操作都必须以**最新状态**为准，而不能停留在初始快照。
    - 环境既可以是软件世界（文件系统、API、浏览器等），也可以是物理世界（机器人通过传感器感知并改变物体位置）。
-
 3. **「自主」是有边界的：自由度始终在目标与约束之内**
    - 自主 ≠ 随心所欲。例如助手可以自主决定先整理哪些文件，但必须遵守“不删除、不覆盖已有文件”的硬约束。
    - 工程上设计 Agent 时，界定**自主空间**与守住**约束红线**同样重要（对应后续的权限校验与 Agent Harness）。
-
 4. **将「智能体范式」与「大语言模型」解耦**
    - Agent 是一种系统架构，并不强制绑定 LLM；决策方式既可以是预编写的规则，也可以是训练得到的模型（如 RL 或 LLM）。
    - 大语言模型只是当前让通用决策变得强大的其中一种“决策引擎”。
@@ -37,6 +34,7 @@
 #### 工程视角类比：Agent ≈「动态状态机」
 
 从软件工程角度，可以把 Agent 理解为一个**动态状态机**：
+
 - **与传统有限状态机（FSM）的共通点**：都是「读取当前状态 → 决定转移/动作 → 执行并更新状态 → 检查是否到达终态」的循环。
 - **与 FSM 最根本的区别（开发期穷举 vs 运行时泛化）**：
   1. **FSM 是开发期写死的封闭世界**：状态、事件与转移表必须在上线前穷举固定，超出范围一律属于未定义/异常（像铺死的铁轨，脱轨就报错）。
@@ -158,6 +156,7 @@ flowchart TB
      "input": [{ "role": "user", "content": "帮我把 Downloads 里的图片和文档分别归类" }]
    }
    ```
+
    模型返回 `function_call`（仅提出意图，文件尚未被访问）：
    ```json
    {
@@ -172,7 +171,6 @@ flowchart TB
      ]
    }
    ```
-
 2. **程序侧执行并写回（第 2 次模型调用）**：运行程序校验参数与目录权限 → 本地执行 `list_files("Downloads")` → 用相同 `call_id` 构造 `function_call_output` 发回模型（可用 `previous_response_id` 续接，或无状态全量拼回 `input`）：
    ```json
    {
@@ -188,36 +186,34 @@ flowchart TB
      ]
    }
    ```
-   若后续移动文件遇到同名冲突，程序同样把 `{"ok": false, "error": "Images/photo1.jpg 已存在，未移动"}` 作为 `function_call_output` 回传，驱动模型调整策略。
 
+   若后续移动文件遇到同名冲突，程序同样把 `{"ok": false, "error": "Images/photo1.jpg 已存在，未移动"}` 作为 `function_call_output` 回传，驱动模型调整策略。
 3. **最后一次模型调用**：`output` 中不再包含 `function_call`，而是返回 `type: "message"`（`output_text`）；程序通过「继续检查」后结束本轮。
 
 #### 延伸 Q&A：`previous_response_id` 与 KV Cache
 
-- **Q1：`previous_response_id` 是直接从 KV Cache 里读取历史前缀上下文的吗？**
+- **Q1：**`previous_response_id` **是直接从 KV Cache 里读取历史前缀上下文的吗？**
   - **不是直接指针，而是“两层配合”**：
     1. **逻辑层（持久存储拼接）**：`previous_response_id` 先让服务端从持久化存储里把 `resp_001` 对应的完整历史链（`input` + `output`，含 `function_call` 与推理状态）原样取出来，再拼上本次新输入；
     2. **计算层（顺势命中 KV Cache）**：因为还原出的历史前缀与上轮在 token 级完全一致，送入推理引擎时若前缀仍在热缓存中，就会顺势命中 **Prefix KV Cache**（省 Prefill 时间与费用）。
   - **补充**：不传 `previous_response_id`（无状态全量传递）只要保证前段不变、只在末尾追加，同样能命中 Prefix KV Cache（第 3 章实验 `3-4_prefix_cache` 会深入验证）。
-
-- **Q2：服务端按 `previous_response_id` 保存的历史上下文能留多久？**
+- **Q2：服务端按** `previous_response_id` **保存的历史上下文能留多久？**
   - 按 [OpenAI 官方文档](https://developers.openai.com/api/docs/guides/conversation-state?api-mode=responses) 分 3 种情况：
     - `store: true`（默认）：保留 **30 天**，到期或中间父 ID 被手动删除后链条会断；
     - 绑定 Conversations API（传 `conversation` 参数，与 `previous_response_id` 互斥）：**无 30 天 TTL 限制**，保留至主动删除；
     - `store: false`（无状态 / ZDR）：**0 天不落盘**，无法链式续接，需客户端全量回传历史 `input` + 上轮 `output`。
   - **两个实战注意点**：① 顶层 `instructions` **不会**随 `previous_response_id` 自动继承（需每轮传入或改用初始 `developer` 消息）；② 服务端拼回的历史前缀依然按 input tokens 计费（仅命中热缓存时享折扣）。
-
 - **Q3：如果“没命中”，客户端是不是必须改回无状态全量传递？**
   - 要区分是**哪一层没命中**：
     - **KV Cache 没命中（缓存已冷，但仍在 30 天存储期内）**：客户端**无需**重传，照常传 `previous_response_id` 即可；服务端会透明拼回历史重新算一遍 Prefill（仅失去缓存加速与折扣）。
-    - **`previous_response_id` 本身没命中（过期 / 被删 / `store: false`，报 `400 previous_response_not_found`）**：客户端必须**降级为无状态全量传递**，去掉 `previous_response_id` 并从本地重新拼装上下文开启新链。
+    - `previous_response_id` **本身没命中（过期 / 被删 /** `store: false`**，报** `400 previous_response_not_found`**）**：客户端必须**降级为无状态全量传递**，去掉 `previous_response_id` 并从本地重新拼装上下文开启新链。
   - **工程建议**：生产级 Agent 即使使用 `previous_response_id`，业务库仍应自存一份完整运行记录，以兼顾过期降级、跨厂商切换以及后续自定义上下文压缩（第 3 章）。
 
 ---
 
 ## 1.2 上下文与决策
 
-如果说 `1.1` 讲的是**“循环怎么转起来（控制流）”**，那么 `1.2` 讲的就是**“每一步喂给大脑什么数据（数据流）”**。整节可以用经典的**计算机体系结构**一竿子类比打通：
+如果说 `1.1` 讲的是**“循环怎么转起来（控制流）”**，那么** `1.2` **讲的就是**“每一步喂给大脑什么数据（数据流）”**。整节可以用经典的**计算机体系结构**一竿子类比打通：
 
 - **LLM ≈ 无状态 CPU**：只处理这一拍送进来的输入，本身不记外部实时变化；
 - **当前上下文（Context）≈ 容量有限的 RAM（工作内存）**：放不进 RAM 的，CPU 看不见；塞满垃圾细节，会浪费预算并干扰判断；
@@ -228,7 +224,7 @@ flowchart TB
 
 ### 1.2.1 当前上下文
 
-- **定义**：**上下文（Context）**是某一次具体模型调用中，模型能够利用的**全部输入信息**（用户目标 + 行为规则/红线 + 工具说明 + 历史操作结果）。
+- **定义**：**上下文（Context）是某一次具体模型调用中，模型能够利用的全部输入信息**（用户目标 + 行为规则/红线 + 工具说明 + 历史操作结果）。
 - **强调「当前」的原因**：模型参数里的训练知识只是静态常识（知道 `.jpg` 是图片），无法得知你电脑 Downloads 里刚刚新增了哪些文件；每次调用，模型能看到的世界**严格等于本次塞进上下文的内容**。
 
 ### 1.2.2 信息访问与获取
@@ -269,7 +265,6 @@ flowchart TB
     1. **L1（先拿索引）**：先搜目录或关键词 `login_timeout`，仅把命中的 3 个文件路径和行号放进上下文（几十个 Token）；
     2. **L2（按需读局部）**：模型判断 `auth/session.py` 最可疑，只读取第 40–90 行超时逻辑片段（几百个 Token）；
     3. **L3（必要时挖全貌）**：确认与超时配置相关后，再按需读取完整配置文件或执行对应测试脚本验证修复。
-
 - **设计权衡（避坑指南）**：
   - **披露太粗（一把梭全塞）**：直接撑爆上下文、费钱且干扰判断；
   - **披露太碎（过度隐藏）**：如果第 1 层索引信息量太少（例如摘要过于笼统、工具描述看不出用途），模型只能盲试多轮工具，反而拉长延迟和步数；
@@ -287,6 +282,50 @@ flowchart TB
   - **换出到硬盘（外部归档，按需回查）**：已完成操作的详细过程记录。
 - **与 Prompt Engineering 的区别**：Prompt Engineering 偏重“写好单次指令”，Context Engineering 关注**整个动态循环里每一次模型调用输入的装配、筛选、预算与归档**（第 3 章将系统展开）。
 
-#### 带着问题继续往下读（1.3）
+---
 
-- 在真实可运行的旅行助手代码（`code/chapter01/travel_assistant/main.py`）中，`TOOLS`、`run_tool` 与 `agent_loop` 是怎样把 `1.1` 的控制流和 `1.2` 的数据流串成完整程序的？
+## 1.3 旅行助手的运行循环
+
+> 源码：[`code/chapter01/travel_assistant/main.py`](../../code/chapter01/travel_assistant/main.py) ｜ 资料：[`A.md`](../../code/chapter01/travel_assistant/documents/A.md)、[`B.md`](../../code/chapter01/travel_assistant/documents/B.md)
+
+本节用一段**零框架的最小代码**，把 `1.1`（控制流）和 `1.2`（数据流）第一次落成可运行的智能体。
+
+### 1.3.1 任务与资料拆分（数据流起点）
+
+- **四层职责解耦**：`TOOLS`（通用能力）、`SYSTEM`（跨任务规则与红线）、`TASK`（本次目标与文件指针）、`documents/`（外存资料）——换需求只改资料和 `TASK`，核心代码复用。
+- **按需读取**：启动时 `messages` 只装 `SYSTEM + TASK`，不塞入 `A.md`/`B.md` 正文，由模型首轮调用 `read_document` 按需加载（对应 `1.2.2` 渐进式披露）。
+
+### 1.3.2 Function Calling 与程序侧边界（控制流分工）
+
+- **协议闭环**：`call_model` 每轮将 `tools`（JSON Schema）与 `messages` 同级发送 → 模型返回 `tool_calls` → 程序执行后用 `role="tool"` + `tool_call_id` 配对写回（见 [`tools.json`](../../code/chapter01/travel_assistant/runs/20261224-200308-079635-v2/tools.json) 与 [`messages.json`](../../code/chapter01/travel_assistant/runs/20261224-200308-079635-v2/messages.json)）。
+- **Schema 是说明书，代码才是硬边界**：`run_tool` 与工具函数在执行前拦截越权与异常——校验工具白名单与参数、限制路径不出 `documents/`、截断搜索摘要（1500 字）、脱敏错误并以 `{"ok": false, "error": ...}` 回流给模型。
+
+### 1.3.3 极简运行循环（`agent_loop`）
+
+- **核心只有 14 行**（[`agent_loop`](../../code/chapter01/travel_assistant/main.py#L223-L236)）：调模型 → 追加回复 → 无 `tool_calls` 则结束 → 否则执行工具并写回 `messages` → 进入下一轮。
+- **由模型自主决定何时停止（ReAct 范式的现代落地）**：把“要不要继续行动”交给模型判断，是 Agent Loop 区别于固定工作流的关键。
+  - **经典 ReAct vs 原生 Function Calling**：经典 ReAct（`Thought → Action → Observation`）靠纯文本模板显式输出 `Finish` 终止；原生 Function Calling 将其隐式表达为**回复中不再包含 `tool_calls`**——思考可在单轮推理内完成，最终答案也能直接流式输出，避免把长文本塞进 JSON 参数。
+  - **何时仍需显式 `finish` 工具**：在长程自主任务中，为防止模型仅输出中间过渡语（未带 `tool_calls`）就提前误停，或在结束前强制卡验收门禁，常采用 **`tool_choice="required"` + 显式 `finish` 工具**（必要时配合无副作用的 `think` 工具支持显式反思）。
+  - **最小实现 vs 工程实践**：最小 Demo 中“无 `tool_calls`”即直接结束；工程级系统中模型只能**提议结束**，外围程序仍可通过**继续检查**（见 `1.1.3`）或 `finish` 门禁把关。
+- **止损与留档**：模型（6 次）/ 工具总上限（8 次）触发硬停；搜索上限（4 次）转为错误反馈让模型基于已有资料作答；`finally` 保证无论成败都落盘 `messages.json` 便于复盘。
+
+> **延伸专题**：关于“为什么不用显式 `Finish` 终止、如何防误停，以及 OpenClaw 等后台常驻 Agent 如何靠守护进程 + 心跳保活”，详见独立专题：[《Agent Loop 终止机制与后台常驻保活》](../topics/agent_loop_termination_and_liveness.md)。
+
+### 1.3.4 运行轨迹分析（对照本地回放）
+
+看轨迹重点关注 3 件事：
+
+1. **反馈驱动决策**：前一步工具返回写入 `messages`，直接成为下一步搜索与规划的依据。
+2. **上下文膨胀大头在检索结果**：`tools` 固定占前缀，搜索摘要占最终输入的约 75%，引出第 3 章上下文工程的必要性。
+3. **循环结束 ≠ 结果已验收**：停止条件只是“无 `tool_calls`”，程序并未实测 8km 步行上限，也未裁决来源间的新旧票价冲突。
+
+#### 本地轨迹索引（浏览器打开 `trace.html` 逐步回放）
+
+| 批次 | 路径 | 观察重点 |
+| --- | --- | --- |
+| **v2 主轨迹（推荐）** | [`20261224-200308-079635-v2/trace.html`](../../code/chapter01/travel_assistant/runs/20261224-200308-079635-v2/trace.html) | 完整展示 `tools + messages` RAM 演进与占比；3 次调用（首批并行发起 4 次搜索） |
+| **v2 分步检索** | [`20261224-194644-580725-v2/trace.html`](../../code/chapter01/travel_assistant/runs/20261224-194644-580725-v2/trace.html) | 4 次调用（先搜 3 次景点，看过反馈后再补 1 次交通），体现自主路径的动态性 |
+| **v1 原书提示词** | [`20261224-192418-289414/trace.html`](../../code/chapter01/travel_assistant/runs/20261224-192418-289414/trace.html) | 对照原书 `SYSTEM`：4 次搜索全查景点、未查交通，答案中交通项留待确认 |
+| **超额拦截记录** | [`20261224-194517-959411-v2/messages.json`](../../code/chapter01/travel_assistant/runs/20261224-194517-959411-v2/messages.json) | 搜索用尽后模型仍请求第 5 次搜索，被 `run_tool` 拦截并返回 `ok: false` |
+
+> 注：`runs/` 默认被 Git 忽略。重新生成回放：在 `code/chapter01/` 下运行 `python travel_assistant/main.py`（可选 `--prompt v2`）与 `python travel_assistant/visualize.py`。

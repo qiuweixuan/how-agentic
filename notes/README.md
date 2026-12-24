@@ -16,3 +16,4 @@
 - [渐进式披露的核心算法与工程实现](topics/progressive_disclosure.md)
 - [BM25 与倒排索引的原理与精妙之处](topics/bm25_inverted_index.md)
 - [Agent 安全控制阀](topics/safety_control_valve.md)
+- [Agent Loop 终止机制与后台常驻保活](topics/agent_loop_termination_and_liveness.md)
