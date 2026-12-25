@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 980" width="760" height="980" role="img" aria-label="MCP 接入与调用时序图：连接与工具发现期、运行时调用期、循环结束与资源释放">
+  <defs>
+    <polygon id="head-r-slate" points="-9,-4.4 0,0 -9,4.4" fill="#334155"/>
+    <polygon id="head-l-slate" points="9,-4.4 0,0 9,4.4" fill="#475569"/>
+    <polygon id="head-r-amber" points="-9,-4.4 0,0 -9,4.4" fill="#d97706"/>
+    <polygon id="head-l-green" points="9,-4.4 0,0 9,4.4" fill="#16a34a"/>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif; text-anchor: middle; }
+      .card { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font-size: 17px; font-weight: 600; fill: #0f172a; }
+      .actor-box { fill: #ffffff; stroke: #475569; stroke-width: 1.6; }
+      .actor-text { font-size: 14.5px; font-weight: 600; fill: #0f172a; }
+      .lifeline { stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 5,4; }
+      .stage-pill-text { font-size: 13px; font-weight: 600; }
+      .msg-text { font-size: 12.2px; font-weight: 500; fill: #1e293b; }
+      .msg-green { font-size: 12.2px; font-weight: 600; fill: #15803d; }
+      .msg-amber { font-size: 12.2px; font-weight: 600; fill: #b45309; }
+      .self-box { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.3; }
+      .self-text { font-size: 12.5px; font-weight: 500; fill: #334155; }
+      .req-line { stroke: #334155; stroke-width: 1.7; }
+      .req-amber { stroke: #d97706; stroke-width: 1.7; }
+      .res-line { stroke: #475569; stroke-width: 1.7; stroke-dasharray: 5,4; }
+      .res-green { stroke: #16a34a; stroke-width: 1.8; stroke-dasharray: 5,4; }
+    </style>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect class="card" x="1" y="1" width="758" height="978" rx="14"/>
+  <text class="title" x="380" y="36">MCP 接入与调用时序：两阶段协作与全循环会话保活</text>
+
+  <!-- Lifelines -->
+  <line class="lifeline" x1="114" y1="100" x2="114" y2="914"/>
+  <line class="lifeline" x1="292" y1="100" x2="292" y2="914"/>
+  <line class="lifeline" x1="470" y1="100" x2="470" y2="914"/>
+  <line class="lifeline" x1="646" y1="100" x2="646" y2="914"/>
+
+  <!-- Top Participants -->
+  <rect class="actor-box" x="40" y="56" width="148" height="44" rx="10"/>
+  <text class="actor-text" x="114" y="83">模型</text>
+
+  <rect class="actor-box" x="218" y="56" width="148" height="44" rx="10"/>
+  <text class="actor-text" x="292" y="83">宿主（Harness）</text>
+
+  <rect class="actor-box" x="396" y="56" width="148" height="44" rx="10"/>
+  <text class="actor-text" x="470" y="83">MCP Client</text>
+
+  <rect class="actor-box" x="572" y="56" width="148" height="44" rx="10"/>
+  <text class="actor-text" x="646" y="83">MCP Server</text>
+
+  <!-- Stage 1: Blue Hollow Border -->
+  <rect x="24" y="124" width="712" height="236" rx="12" fill="none" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="44" y="110" width="308" height="28" rx="14" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text class="stage-pill-text" x="198" y="128.5" fill="#1d4ed8">阶段 1 · 连接与工具发现期（保持会话打开）</text>
+
+  <text class="msg-text" x="381" y="161">AsyncExitStack 托管连接</text>
+  <line class="req-line" x1="292" y1="170" x2="462" y2="170"/>
+  <use href="#head-r-slate" x="470" y="170"/>
+
+  <text class="msg-text" x="558" y="205">initialize（协商协议版本）</text>
+  <line class="req-line" x1="470" y1="214" x2="638" y2="214"/>
+  <use href="#head-r-slate" x="646" y="214"/>
+
+  <text class="msg-text" x="558" y="249">tools/list（逐页拉取清单）</text>
+  <line class="req-line" x1="470" y1="258" x2="638" y2="258"/>
+  <use href="#head-r-slate" x="646" y="258"/>
+
+  <text class="msg-text" x="558" y="291">返回名称、说明与 Schema</text>
+  <line class="res-line" x1="646" y1="300" x2="478" y2="300"/>
+  <use href="#head-l-slate" x="470" y="300"/>
+
+  <text class="msg-text" x="381" y="333">registry.add（注入 handler）</text>
+  <line class="res-line" x1="470" y1="342" x2="300" y2="342"/>
+  <use href="#head-l-slate" x="292" y="342"/>
+
+  <!-- Stage 2: Green Hollow Border -->
+  <rect x="24" y="386" width="712" height="330" rx="12" fill="none" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="44" y="372" width="384" height="28" rx="14" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="stage-pill-text" x="236" y="390.5" fill="#15803d">阶段 2 · 运行时调用期（复用同一会话，不改 agent_loop）</text>
+
+  <text class="msg-text" x="203" y="423">tool_calls：read_document</text>
+  <line class="req-line" x1="114" y1="432" x2="284" y2="432"/>
+  <use href="#head-r-slate" x="292" y="432"/>
+
+  <rect class="self-box" x="196" y="450" width="192" height="28" rx="8"/>
+  <text class="self-text" x="292" y="468.5">ToolRegistry 静态校验参数</text>
+
+  <text class="msg-text" x="381" y="507">调用远程 handler（异步）</text>
+  <line class="req-line" x1="292" y1="516" x2="462" y2="516"/>
+  <use href="#head-r-slate" x="470" y="516"/>
+
+  <text class="msg-text" x="558" y="551">tools/call（工具名与参数）</text>
+  <line class="req-line" x1="470" y1="560" x2="638" y2="560"/>
+  <use href="#head-r-slate" x="646" y="560"/>
+
+  <text class="msg-text" x="558" y="595">返回 isError 与结构化结果</text>
+  <line class="res-line" x1="646" y1="604" x2="478" y2="604"/>
+  <use href="#head-l-slate" x="470" y="604"/>
+
+  <text class="msg-text" x="381" y="639">校验错误并提取结构化结果</text>
+  <line class="res-line" x1="470" y1="648" x2="300" y2="648"/>
+  <use href="#head-l-slate" x="292" y="648"/>
+
+  <text class="msg-green" x="203" y="683">回传 role="tool" 供下轮决策</text>
+  <line class="res-green" x1="292" y1="692" x2="122" y2="692"/>
+  <use href="#head-l-green" x="114" y="692"/>
+
+  <!-- Stage 3: Amber Hollow Border -->
+  <rect x="24" y="742" width="712" height="150" rx="12" fill="none" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="44" y="728" width="236" height="28" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text class="stage-pill-text" x="162" y="746.5" fill="#b45309">阶段 3 · 循环结束与资源释放</text>
+
+  <text class="msg-text" x="203" y="779">finish_reason: "stop"</text>
+  <line class="res-line" x1="114" y1="788" x2="284" y2="788"/>
+  <use href="#head-r-slate" x="292" y="788"/>
+
+  <text class="msg-amber" x="381" y="821">退出 AsyncExitStack</text>
+  <line class="req-amber" x1="292" y1="830" x2="462" y2="830"/>
+  <use href="#head-r-amber" x="470" y="830"/>
+
+  <text class="msg-amber" x="558" y="861">关闭会话与子进程 / HTTP</text>
+  <line class="req-amber" x1="470" y1="870" x2="638" y2="870"/>
+  <use href="#head-r-amber" x="646" y="870"/>
+
+  <!-- Bottom Participants -->
+  <rect class="actor-box" x="40" y="914" width="148" height="44" rx="10"/>
+  <text class="actor-text" x="114" y="941">模型</text>
+
+  <rect class="actor-box" x="218" y="914" width="148" height="44" rx="10"/>
+  <text class="actor-text" x="292" y="941">宿主（Harness）</text>
+
+  <rect class="actor-box" x="396" y="914" width="148" height="44" rx="10"/>
+  <text class="actor-text" x="470" y="941">MCP Client</text>
+
+  <rect class="actor-box" x="572" y="914" width="148" height="44" rx="10"/>
+  <text class="actor-text" x="646" y="941">MCP Server</text>
+</svg>

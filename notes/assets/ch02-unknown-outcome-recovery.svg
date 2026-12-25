@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 426" width="920" height="426" role="img" aria-label="超时反馈与实际执行状态的两种截然不同情况">
+  <defs>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.2 L 9 5 L 1 8.8 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.2 L 9 5 L 1 8.8 z" fill="#16a34a"/>
+    </marker>
+    <style>
+      .card { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font: 600 16.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; text-anchor: middle; }
+      .lane { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.4; }
+      .lane-title { font: 600 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .box-title { font: 600 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .box-sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .edge-label { font: 500 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .cross { font: 700 18px -apple-system, BlinkMacSystemFont, sans-serif; fill: #dc2626; text-anchor: middle; }
+      .summary-title { font: 600 13.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f766e; text-anchor: middle; }
+      .summary-sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #134e4a; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect class="card" x="1" y="1" width="918" height="424" rx="14"/>
+  <text class="title" x="460" y="34">同样的 Timeout 报错，背后可能是完全相反的真实状态</text>
+
+  <!-- Lane A: Request never reached server -->
+  <rect class="lane" x="28" y="54" width="864" height="134" rx="12"/>
+  <text class="lane-title" x="48" y="80" fill="#b45309">情况 A：请求未到达服务端（初始计数 = 0，请求为「计数 +5」）</text>
+
+  <rect x="48" y="96" width="174" height="72" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.7"/>
+  <text class="box-title" x="135" y="126" fill="#1e3a8a">调用方发起请求</text>
+  <text class="box-sub" x="135" y="148" fill="#1d4ed8">执行：计数 +5</text>
+
+  <!-- Broken request line -->
+  <line x1="222" y1="132" x2="298" y2="132" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,4"/>
+  <text class="cross" x="312" y="138">✕</text>
+  <line x1="326" y1="132" x2="400" y2="132" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,5"/>
+  <text class="edge-label" x="312" y="114" fill="#dc2626">请求中途断链</text>
+
+  <rect x="404" y="96" width="196" height="72" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.7"/>
+  <text class="box-title" x="502" y="126" fill="#78350f">服务端未收到请求</text>
+  <text class="box-sub" x="502" y="148" fill="#92400e">真实状态：计数仍为 0</text>
+
+  <line x1="600" y1="132" x2="698" y2="132" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,5" marker-end="url(#arrow-slate)"/>
+  <text class="edge-label" x="650" y="120" fill="#64748b">等待超时</text>
+
+  <rect x="702" y="96" width="170" height="72" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.7"/>
+  <text class="box-title" x="787" y="126" fill="#991b1b">调用方看到结果</text>
+  <text class="box-sub" x="787" y="148" fill="#b91c1c">Timeout（超时报错）</text>
+
+  <!-- Lane B: Executed but response lost -->
+  <rect class="lane" x="28" y="204" width="864" height="134" rx="12"/>
+  <text class="lane-title" x="48" y="230" fill="#15803d">情况 B：服务端已提交，但响应在返回途中丢失（初始计数 = 0，请求为「计数 +5」）</text>
+
+  <rect x="48" y="246" width="174" height="72" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.7"/>
+  <text class="box-title" x="135" y="276" fill="#1e3a8a">调用方发起请求</text>
+  <text class="box-sub" x="135" y="298" fill="#1d4ed8">执行：计数 +5</text>
+
+  <!-- Successful request line -->
+  <line x1="222" y1="282" x2="400" y2="282" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text class="edge-label" x="311" y="272" fill="#15803d">请求成功送达</text>
+
+  <rect x="404" y="246" width="196" height="72" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.7"/>
+  <text class="box-title" x="502" y="276" fill="#14532d">服务端已执行完成</text>
+  <text class="box-sub" x="502" y="298" fill="#166534">真实状态：计数已变为 5</text>
+
+  <!-- Broken response line -->
+  <line x1="600" y1="282" x2="638" y2="282" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4"/>
+  <text class="cross" x="651" y="288">✕</text>
+  <line x1="664" y1="282" x2="698" y2="282" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,4"/>
+  <text class="edge-label" x="651" y="264" fill="#dc2626">响应丢失</text>
+
+  <rect x="702" y="246" width="170" height="72" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.7"/>
+  <text class="box-title" x="787" y="276" fill="#991b1b">调用方看到结果</text>
+  <text class="box-sub" x="787" y="298" fill="#b91c1c">Timeout（完全相同）</text>
+
+  <!-- Bottom Callout -->
+  <rect x="28" y="354" width="864" height="54" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <text class="summary-title" x="460" y="376">恢复铁律：超时 ≠ 未执行，不能直接盲目重试</text>
+  <text class="summary-sub" x="460" y="396">先通过回读 / 状态查询确认真实落盘结果；对不可逆或非幂等操作（加减、扣款、发货），必须依赖服务端幂等键</text>
+</svg>

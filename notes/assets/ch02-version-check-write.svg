@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 496" width="920" height="496" role="img" aria-label="save_plan 版本检查与原子替换写入流程">
+  <defs>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.2 L 9 5 L 1 8.8 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.2 L 9 5 L 1 8.8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.2 L 9 5 L 1 8.8 z" fill="#16a34a"/>
+    </marker>
+    <style>
+      .card { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font: 600 16.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; text-anchor: middle; }
+      .lock-frame { fill: #f8fafc; stroke: #64748b; stroke-width: 1.6; stroke-dasharray: 6,4; }
+      .lock-label { font: 600 13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; }
+      .box-title { font: 600 14.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .box-mono { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; text-anchor: middle; }
+      .box-sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .badge { font: 600 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .footnote { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Card Background -->
+  <rect class="card" x="1" y="1" width="918" height="494" rx="14"/>
+  <text class="title" x="460" y="34">save_plan：工作区文件合法校验 · 乐观锁版本比对 · 原子替换写入</text>
+
+  <!-- Top Row: Request -> Workspace File Check -->
+  <rect x="64" y="54" width="336" height="58" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text class="box-title" x="232" y="79" fill="#1e3a8a">写入请求</text>
+  <text class="box-mono" x="232" y="99" fill="#1d4ed8">save_plan(name, text, expected_version)</text>
+
+  <line x1="400" y1="83" x2="476" y2="83" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <rect x="480" y="54" width="376" height="58" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text class="box-title" x="668" y="79" fill="#78350f">第 1 关：path_for() 工作区文件合法校验</text>
+  <text class="box-sub" x="668" y="99" fill="#92400e">仅允许本次目录的 itinerary.md · 拒绝符号链接</text>
+
+  <!-- Process Lock Frame -->
+  <rect class="lock-frame" x="34" y="138" width="852" height="312" rx="12"/>
+  <text class="lock-label" x="54" y="164">进程内锁保护区（with threading.Lock）</text>
+
+  <!-- Arrow down into Lock -->
+  <path d="M 668 112 L 668 128 L 460 128 L 460 176" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Version Check Box -->
+  <rect x="245" y="180" width="430" height="58" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <text class="box-title" x="460" y="204" fill="#0c4a6e">第 2 关：读取当前版本并比对（CAS）</text>
+  <text class="box-mono" x="460" y="224" fill="#0369a1">snapshot(path)["version"] == expected_version ?</text>
+
+  <!-- Left Branch: Version Conflict -->
+  <path d="M 355 238 L 355 264 L 235 264 L 235 288" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <text class="badge" x="282" y="257" fill="#dc2626">不一致（文件已变化）</text>
+
+  <rect x="64" y="292" width="342" height="62" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text class="box-title" x="235" y="318" fill="#991b1b">拒绝写入，返回 version_conflict</text>
+  <text class="box-sub" x="235" y="339" fill="#b91c1c">磁盘原文件毫发无损，防止旧方案覆盖新修改</text>
+
+  <line x1="235" y1="354" x2="235" y2="378" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+
+  <rect x="64" y="382" width="342" height="48" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.6"/>
+  <text class="box-sub" x="235" y="410" fill="#7f1d1d">下一步：调用 read_plan 获取最新正文 → 合并后再保存</text>
+
+  <!-- Right Branch: Version Match -->
+  <path d="M 565 238 L 565 264 L 685 264 L 685 288" fill="none" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <text class="badge" x="638" y="257" fill="#15803d">一致（依据仍有效）</text>
+
+  <rect x="514" y="292" width="342" height="62" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="box-title" x="685" y="318" fill="#14532d">先写临时文件，再原子替换</text>
+  <text class="box-mono" x="685" y="339" fill="#166534">NamedTemporaryFile → os.replace(tmp, path)</text>
+
+  <line x1="685" y1="354" x2="685" y2="378" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+
+  <rect x="514" y="382" width="342" height="48" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.6"/>
+  <text class="box-sub" x="685" y="410" fill="#14532d">释放锁，返回 {ok: True, version: 新 SHA-256}</text>
+
+  <!-- Footnote -->
+  <text class="footnote" x="460" y="476">注：进程内锁只保护同进程线程并发，不提供跨进程事务保证；临时文件替换可防止普通写入中断留下半截文件。</text>
+</svg>

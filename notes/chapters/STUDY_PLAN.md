@@ -29,7 +29,7 @@
 | 阶段 | 建议周期 | 章节 | 主题项目 / 实践 | 运行条件 | 进度 |
 | --- | --- | --- | --- | --- | :---: |
 | 导读 | Day 1 | [前言](../../docs/zh/preface.md) & [代码说明](../../code/README.md) | 了解全书结构与实验组织方式 | 无 | [ ] |
-| 上篇 | 第 1 周 | [第 1 章 认识智能体](../../docs/zh/part01/chapter01.md) | [旅行助手起步](../../code/chapter01/README.md) | CPU + 模型/搜索 API | [ ] |
+| 上篇 | 第 1 周 | [第 1 章 认识智能体](../../docs/zh/part01/chapter01.md) | [旅行助手起步](../../code/chapter01/README.md) | CPU + 模型/搜索 API | [x] |
 | 上篇 | 第 1 周 | [第 2 章 工具与执行](../../docs/zh/part01/chapter02.md) | [工具与插件](../../code/chapter02/README.md)（实验 2-1 ~ 2-5） | CPU + 模型/地图 API | [ ] |
 | 上篇 | 第 2 周 | [第 3 章 理解上下文](../../docs/zh/part01/chapter03.md) | [上下文管理](../../code/chapter03/README.md)（实验 3-1 ~ 3-4） | CPU + 模型 API | [ ] |
 | 上篇 | 第 2 周 | [第 4 章 知识与记忆](../../docs/zh/part01/chapter04.md) | [检索与记忆](../../code/chapter04/README.md)（实验 4-1 ~ 4-3） | CPU + 本地检索模型 + API | [ ] |
@@ -54,17 +54,17 @@
 #### 第 1 周：行动循环与工具执行（Ch01–Ch02）
 
 - **第 1 章：认识智能体**（[`docs/zh/part01/chapter01.md`](../../docs/zh/part01/chapter01.md) / [`code/chapter01/`](../../code/chapter01/README.md)）
-  - [ ] 精读 1.1–1.5，厘清工作流（Workflow）与智能体（Agent Loop）的边界
-  - [ ] 运行 `travel_assistant/main.py`，查看输入 `A.md`、`B.md` 与输出轨迹 `messages.json`、`answer.md`
-  - [ ] 源码精读：`TOOLS`、`run_tool` 与 `agent_loop`，画出一次完整循环的数据流
-  - [ ] 完成章末思考题
+  - [x] 精读 1.1–1.5，厘清工作流（Workflow）与智能体（Agent Loop）的边界
+  - [x] 运行 `travel_assistant/main.py`，查看输入 `A.md`、`B.md` 与输出轨迹 `messages.json`、`answer.md`
+  - [x] 源码精读：`TOOLS`、`run_tool` 与 `agent_loop`，画出一次完整循环的数据流
+  - [x] 完成章末思考题
 
 - **第 2 章：工具与执行**（[`docs/zh/part01/chapter02.md`](../../docs/zh/part01/chapter02.md) / [`code/chapter02/`](../../code/chapter02/README.md)）
   - [ ] 精读 2.1–2.6，理解 Agent Harness、容错恢复、MCP 接入、Skills 组织与按需发现
   - [ ] 跑通基础版旅行助手，阅读 `registry.py`（`ToolRegistry.execute`）、`plan_tools.py`（`save_plan`）与 `harness.py`（`assemble`）
   - [ ] 依次完成 5 项随文实验：
-    - [ ] 实验 2-1：参数检查与版本冲突（`2-1_validation_update`）
-    - [ ] 实验 2-2：未知结果与状态回读恢复（`2-2_result_recovery`）
+    - [x] 实验 2-1：参数检查与版本冲突（`2-1_validation_update`）
+    - [x] 实验 2-2：未知结果与状态回读恢复（`2-2_result_recovery`）
     - [ ] 实验 2-3：通过 MCP 查询真实路线（`2-3_mcp_connection`）
     - [ ] 实验 2-4：用 Skill 检查步行行程（`2-4_skill_adoption`）
     - [ ] 实验 2-5：工具目录全量提供 vs 按需加载对比（`2-5_tool_visibility`）

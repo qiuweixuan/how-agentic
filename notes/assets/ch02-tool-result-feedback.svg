@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1244" width="760" height="1244" role="img" aria-label="工具调用结果反馈泳道时序图：读取资料与版本、保存遭遇冲突、重新决策并落盘">
+  <defs>
+    <polygon id="head-r-slate" points="-9,-4.4 0,0 -9,4.4" fill="#334155"/>
+    <polygon id="head-l-slate" points="9,-4.4 0,0 9,4.4" fill="#475569"/>
+    <polygon id="head-l-amber" points="9,-4.4 0,0 9,4.4" fill="#d97706"/>
+    <polygon id="head-l-green" points="9,-4.4 0,0 9,4.4" fill="#16a34a"/>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif; text-anchor: middle; }
+      .card { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font-size: 17px; font-weight: 600; fill: #0f172a; }
+      .actor-box { fill: #ffffff; stroke: #475569; stroke-width: 1.6; }
+      .actor-text { font-size: 15px; font-weight: 600; fill: #0f172a; }
+      .lifeline { stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 5,4; }
+      .stage-pill-text { font-size: 13px; font-weight: 600; }
+      .msg-text { font-size: 13.5px; font-weight: 500; fill: #1e293b; }
+      .msg-amber { font-size: 13.5px; font-weight: 600; fill: #b45309; }
+      .msg-green { font-size: 13.5px; font-weight: 600; fill: #15803d; }
+      .note-text { font-size: 13px; font-weight: 500; fill: #92400e; }
+      .req-line { stroke: #334155; stroke-width: 1.7; }
+      .res-line { stroke: #475569; stroke-width: 1.7; stroke-dasharray: 5,4; }
+      .res-amber { stroke: #d97706; stroke-width: 1.8; stroke-dasharray: 5,4; }
+      .res-green { stroke: #16a34a; stroke-width: 1.8; stroke-dasharray: 5,4; }
+    </style>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect class="card" x="1" y="1" width="758" height="1242" rx="14"/>
+  <text class="title" x="380" y="36">工具调用结果反馈时序：结果归属 · 执行状态 · 有效反馈</text>
+
+  <!-- Lifelines -->
+  <line class="lifeline" x1="128" y1="98" x2="128" y2="1180"/>
+  <line class="lifeline" x1="380" y1="98" x2="380" y2="1180"/>
+  <line class="lifeline" x1="632" y1="98" x2="632" y2="1180"/>
+
+  <!-- Top Participants -->
+  <rect class="actor-box" x="64" y="56" width="128" height="42" rx="10"/>
+  <text class="actor-text" x="128" y="82">模型</text>
+
+  <rect class="actor-box" x="316" y="56" width="128" height="42" rx="10"/>
+  <text class="actor-text" x="380" y="82">Harness</text>
+
+  <rect class="actor-box" x="568" y="56" width="128" height="42" rx="10"/>
+  <text class="actor-text" x="632" y="82">工具</text>
+
+  <!-- Stage 1: Blue Hollow Border -->
+  <rect x="28" y="124" width="704" height="358" rx="12" fill="none" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="48" y="110" width="296" height="28" rx="14" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text class="stage-pill-text" x="196" y="128.5" fill="#1d4ed8">阶段 1 · 读取资料与版本（结果归属）</text>
+
+  <text class="msg-text" x="254" y="164">读取 A.md、B.md（id 分别为 a、b）</text>
+  <line class="req-line" x1="128" y1="172" x2="372" y2="172"/>
+  <use href="#head-r-slate" x="380" y="172"/>
+
+  <text class="msg-text" x="506" y="204">依次调用 read_document</text>
+  <line class="req-line" x1="380" y1="212" x2="624" y2="212"/>
+  <use href="#head-r-slate" x="632" y="212"/>
+
+  <text class="msg-text" x="506" y="244">分别返回旅行偏好和行程约束</text>
+  <line class="res-line" x1="632" y1="252" x2="388" y2="252"/>
+  <use href="#head-l-slate" x="380" y="252"/>
+
+  <text class="msg-text" x="254" y="284">按 tool_call_id a、b 配对返回</text>
+  <line class="res-line" x1="380" y1="292" x2="136" y2="292"/>
+  <use href="#head-l-slate" x="128" y="292"/>
+
+  <text class="msg-text" x="254" y="330">读取当前行程</text>
+  <line class="req-line" x1="128" y1="338" x2="372" y2="338"/>
+  <use href="#head-r-slate" x="380" y="338"/>
+
+  <text class="msg-text" x="506" y="370">调用 read_plan</text>
+  <line class="req-line" x1="380" y1="378" x2="624" y2="378"/>
+  <use href="#head-r-slate" x="632" y="378"/>
+
+  <text class="msg-text" x="506" y="410">返回当前正文与版本</text>
+  <line class="res-line" x1="632" y1="418" x2="388" y2="418"/>
+  <use href="#head-l-slate" x="380" y="418"/>
+
+  <text class="msg-text" x="254" y="450">返回当前正文与版本</text>
+  <line class="res-line" x1="380" y1="458" x2="136" y2="458"/>
+  <use href="#head-l-slate" x="128" y="458"/>
+
+  <!-- Stage 2: Amber Hollow Border -->
+  <rect x="28" y="516" width="704" height="248" rx="12" fill="none" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="48" y="502" width="324" height="28" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text class="stage-pill-text" x="210" y="520.5" fill="#b45309">阶段 2 · 保存遭遇冲突（执行状态与反馈）</text>
+
+  <rect x="64" y="548" width="632" height="34" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text class="note-text" x="380" y="569.5">模型规划期间，用户手动修改了行程，新增「16:00 前返程」约束</text>
+
+  <text class="msg-text" x="254" y="612">请求保存计划（行动）</text>
+  <line class="req-line" x1="128" y1="620" x2="372" y2="620"/>
+  <use href="#head-r-slate" x="380" y="620"/>
+
+  <text class="msg-text" x="506" y="652">save_plan（携带旧版本）</text>
+  <line class="req-line" x1="380" y1="660" x2="624" y2="660"/>
+  <use href="#head-r-slate" x="632" y="660"/>
+
+  <text class="msg-amber" x="506" y="692">version_conflict，本次未写入</text>
+  <line class="res-amber" x1="632" y1="700" x2="388" y2="700"/>
+  <use href="#head-l-amber" x="380" y="700"/>
+
+  <text class="msg-amber" x="254" y="732">行程已变化，请重新读取后修改</text>
+  <line class="res-amber" x1="380" y1="740" x2="136" y2="740"/>
+  <use href="#head-l-amber" x="128" y="740"/>
+
+  <!-- Stage 3: Green Hollow Border -->
+  <rect x="28" y="798" width="704" height="358" rx="12" fill="none" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="48" y="784" width="296" height="28" rx="14" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="stage-pill-text" x="196" y="802.5" fill="#15803d">阶段 3 · 重新决策并落盘（形成闭环）</text>
+
+  <text class="msg-text" x="254" y="838">请求重新读取行程</text>
+  <line class="req-line" x1="128" y1="846" x2="372" y2="846"/>
+  <use href="#head-r-slate" x="380" y="846"/>
+
+  <text class="msg-text" x="506" y="878">调用 read_plan</text>
+  <line class="req-line" x1="380" y1="886" x2="624" y2="886"/>
+  <use href="#head-r-slate" x="632" y="886"/>
+
+  <text class="msg-text" x="506" y="918">返回最新正文与版本</text>
+  <line class="res-line" x1="632" y1="926" x2="388" y2="926"/>
+  <use href="#head-l-slate" x="380" y="926"/>
+
+  <text class="msg-text" x="254" y="958">返回新增的返程要求与最新版本</text>
+  <line class="res-line" x1="380" y1="966" x2="136" y2="966"/>
+  <use href="#head-l-slate" x="128" y="966"/>
+
+  <text class="msg-text" x="254" y="1004">合并返程要求，再次请求保存</text>
+  <line class="req-line" x1="128" y1="1012" x2="372" y2="1012"/>
+  <use href="#head-r-slate" x="380" y="1012"/>
+
+  <text class="msg-text" x="506" y="1044">save_plan（携带最新版本）</text>
+  <line class="req-line" x1="380" y1="1052" x2="624" y2="1052"/>
+  <use href="#head-r-slate" x="632" y="1052"/>
+
+  <text class="msg-green" x="506" y="1084">写入成功，返回新版本</text>
+  <line class="res-green" x1="632" y1="1092" x2="388" y2="1092"/>
+  <use href="#head-l-green" x="380" y="1092"/>
+
+  <text class="msg-green" x="254" y="1124">确认本次保存成功（观察）</text>
+  <line class="res-green" x1="380" y1="1132" x2="136" y2="1132"/>
+  <use href="#head-l-green" x="128" y="1132"/>
+
+  <!-- Bottom Participants -->
+  <rect class="actor-box" x="64" y="1180" width="128" height="42" rx="10"/>
+  <text class="actor-text" x="128" y="1206">模型</text>
+
+  <rect class="actor-box" x="316" y="1180" width="128" height="42" rx="10"/>
+  <text class="actor-text" x="380" y="1206">Harness</text>
+
+  <rect class="actor-box" x="568" y="1180" width="128" height="42" rx="10"/>
+  <text class="actor-text" x="632" y="1206">工具</text>
+</svg>

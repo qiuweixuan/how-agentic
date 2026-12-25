@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 446" width="920" height="446" role="img" aria-label="Harness 中的运行循环与工具登记表协作关系">
+  <defs>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.2 L 9 5 L 1 8.8 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.2 L 9 5 L 1 8.8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.2 L 9 5 L 1 8.8 z" fill="#15803d"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.2 L 9 5 L 1 8.8 z" fill="#6d28d9"/>
+    </marker>
+    <style>
+      .card { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .harness-frame { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.6; stroke-dasharray: 6,4; }
+      .harness-title { font: 600 15px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; }
+      .harness-sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+      .box-title { font: 600 15.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .box-en { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; text-anchor: middle; }
+      .box-sub { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .edge-label { font: 500 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .note { font: 400 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect class="card" x="1" y="1" width="918" height="444" rx="14"/>
+
+  <!-- Agent Harness Dashed Frame -->
+  <rect class="harness-frame" x="24" y="20" width="872" height="406" rx="14"/>
+  <text class="harness-title" x="46" y="48">智能体运行系统</text>
+  <text class="harness-sub" x="46" y="67">Agent Harness</text>
+
+  <!-- Top Center: Tool Registry -->
+  <rect x="315" y="38" width="290" height="92" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text class="box-title" x="460" y="67" fill="#1e3a8a">工具登记表</text>
+  <text class="box-en" x="460" y="88" fill="#1d4ed8">ToolRegistry（单一真相源）</text>
+  <text class="box-sub" x="460" y="112" fill="#3b82f6">名称 · 用途 · JSON Schema · handler</text>
+
+  <!-- Middle Left: Model Call -->
+  <rect x="48" y="202" width="212" height="84" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text class="box-title" x="154" y="234" fill="#78350f">调用模型</text>
+  <text class="box-en" x="154" y="255" fill="#b45309">model(messages)</text>
+  <text class="box-sub" x="154" y="274" fill="#92400e">接收消息与当前工具声明</text>
+
+  <!-- Middle Center: Agent Loop -->
+  <rect x="354" y="202" width="212" height="84" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <text class="box-title" x="460" y="234" fill="#0c4a6e">运行循环</text>
+  <text class="box-en" x="460" y="255" fill="#0369a1">agent_loop (loop.py)</text>
+  <text class="box-sub" x="460" y="274" fill="#0284c7">沿用第 1 章，不增工具分支</text>
+  <text class="note" x="460" y="310">追加工具结果，持续判断直至结束</text>
+
+  <!-- Middle Right: Tool Executor -->
+  <rect x="660" y="202" width="212" height="84" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="box-title" x="766" y="231" fill="#14532d">工具执行器</text>
+  <text class="box-en" x="766" y="251" fill="#15803d">registry.execute(call)</text>
+  <text class="box-sub" x="766" y="272" fill="#166534">预算 · 可见性 · 校验 · 脱敏</text>
+
+  <!-- Bottom Right: Tool Function -->
+  <rect x="660" y="338" width="212" height="68" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <text class="box-title" x="766" y="366" fill="#0f172a">实际工具函数</text>
+  <text class="box-en" x="766" y="388" fill="#475569">read / search / save_plan</text>
+
+  <!-- Edge: Registry -> Model Call (definitions) -->
+  <path d="M 315 92 L 154 92 L 154 198" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <text class="edge-label" x="235" y="83" fill="#1d4ed8">definitions() 工具声明</text>
+  <text class="note" x="235" y="110">仅传说明，不传函数</text>
+
+  <!-- Edge: Registry -> Tool Executor (lookup handler) -->
+  <path d="M 605 92 L 766 92 L 766 198" fill="none" stroke="#15803d" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <text class="edge-label" x="685" y="83" fill="#15803d">按 name 查找 handler</text>
+  <text class="note" x="685" y="110">本地 / MCP / Skill 共用</text>
+
+  <!-- Edges: Loop <-> Model Call -->
+  <line x1="354" y1="228" x2="264" y2="228" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <text class="edge-label" x="307" y="220" fill="#334155">messages</text>
+
+  <line x1="260" y1="260" x2="350" y2="260" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <text class="edge-label" x="307" y="278" fill="#334155">回复 / 请求</text>
+
+  <!-- Edges: Loop <-> Tool Executor -->
+  <line x1="566" y1="228" x2="656" y2="228" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <text class="edge-label" x="613" y="220" fill="#334155">工具请求</text>
+
+  <line x1="660" y1="260" x2="570" y2="260" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <text class="edge-label" x="613" y="278" fill="#334155">JSON 结果</text>
+
+  <!-- Edges: Tool Executor <-> Tool Function -->
+  <line x1="732" y1="286" x2="732" y2="334" stroke="#15803d" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <text class="edge-label" x="704" y="316" fill="#15803d">调用</text>
+
+  <line x1="800" y1="338" x2="800" y2="290" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <text class="edge-label" x="828" y="316" fill="#6d28d9">返回</text>
+</svg>
